@@ -5,7 +5,7 @@
 | 组件 | 做什么 | 文档 |
 | --- | --- | --- |
 | **自动化任务**（`dsh-enhance-schedule`） | 在输入框下方的状态栏里，为**当前对话**创建一个自动化任务，并直接打开官方右侧任务页签 | [组件 README](./packages/schedule/README.md) |
-| **会话解压**（`dsh-enhance-session-unpack`） | 给 agent 一个 `unpack_session` 工具，把一个 dsh session 解压成可读的目录（`transcript.md` + `session.jsonl` + `meta.json`） | [组件 README](./packages/session-unpack/README.md) |
+| **会话解压**（`dsh-enhance-session-unpack`） | 给 agent 一个 `unpack_session` 工具，把一个 dsh session 解压成可读的目录（`transcript.md` + `session.jsonl` + `meta.json`），**只读要的那几轮** | [组件 README](./packages/session-unpack/README.md) |
 | **回复提醒**（`dsh-enhance-notify`） | 一轮回复结束时放一段提示音；窗口不在前台时再弹一条 Windows 通知 | [组件 README](./packages/notify/README.md) |
 
 插件页里这三个组件各带自己的名字、描述和开关 —— 关掉其中一个，另一个照常工作。

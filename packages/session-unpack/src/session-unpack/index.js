@@ -8,8 +8,9 @@
  */
 
 export { unpackSession } from './artifacts.js'
+export { findSessionByTitle, listSessionLogs, listSessions, readSessionSummary } from './catalog.js'
 export { decodeZstdFrames, scanZstdFrames } from './frames.js'
 export { parseSessionLog, readSessionLog } from './log.js'
 export { resolveArtifactPath, resolveSessionArtifact, resolveSessionHome, resolveSessionLogPath } from './paths.js'
-export { collectTurns, findAnchor, normalizeTitle, renderTranscript, sessionTitle } from './transcript.js'
+export { collectTurns, findAnchor, normalizeTitle, renderOutline, renderTranscript, resolveTurnRange, sessionTitle } from './transcript.js'
 export { findExportedLogEntry, listZipEntries, readZipEntry } from './zip.js'

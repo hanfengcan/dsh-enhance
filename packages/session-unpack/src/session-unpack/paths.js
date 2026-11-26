@@ -11,6 +11,8 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
+import { compareLogNames, isSessionLogName } from './catalog.js'
+
 /**
  * The home directory of a dsh installation or of a dsh home itself.
  * @param source - the path the caller named.
@@ -26,6 +28,34 @@ export function resolveSessionHome(source) {
 }
 
 /**
+ * The directory names one session id may have.
+ *
+ * The harness names its session directories `session-<id>`, but a reader who
+ * copied the id off a screen usually has the bare `<id>`. Both spellings name
+ * the same session, so both are tried.
+ * @param sessionId - the session id to look for.
+ * @returns the directory names to try, most specific first.
+ */
+function sessionDirectoryNames(sessionId) {
+  return sessionId.startsWith('session-') ? [sessionId] : [sessionId, `session-${sessionId}`]
+}
+
+/**
+ * The workspace directories under a `sessions` root.
+ * @param sessionsRoot - the `sessions` directory.
+ * @returns the directory names, or none when the root does not exist.
+ */
+function readWorkspaceDirectories(sessionsRoot) {
+  try {
+    return readdirSync(sessionsRoot, { withFileTypes: true })
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+  } catch {
+    return []
+  }
+}
+
+/**
  * The Session log file of one session id inside a home directory.
  * @param home - the directory that owns a `sessions` folder.
  * @param sessionId - the session id to find.
@@ -33,40 +63,31 @@ export function resolveSessionHome(source) {
  */
 export function resolveSessionLogPath(home, sessionId) {
   const sessionsRoot = join(home, 'sessions')
-  const directories = [join(sessionsRoot, sessionId)]
-  for (const entry of readdirSync(sessionsRoot, { withFileTypes: true })) {
-    if (entry.isDirectory()) directories.push(join(sessionsRoot, entry.name, sessionId))
+  const names = sessionDirectoryNames(sessionId)
+  const directories = []
+  for (const name of names) {
+    directories.push(join(sessionsRoot, name))
+    for (const workspace of readWorkspaceDirectories(sessionsRoot)) {
+      directories.push(join(sessionsRoot, workspace, name))
+    }
   }
   for (const directory of directories) {
     if (!existsSync(directory)) continue
     const files = readdirSync(directory)
-      .filter(name => /^session(\.v\d+)?\.jsonl(\.zstd)?$/.test(name))
+      .filter(isSessionLogName)
       .sort(compareLogNames)
     if (files.length > 0) return join(directory, files[0])
   }
-  throw new Error(`no session log for ${sessionId} under ${sessionsRoot}`)
-}
-
-/**
- * Order two log file names so the newest generation wins.
- * @param left - one file name.
- * @param right - the other file name.
- * @returns a negative number when `left` is the newer generation.
- */
-function compareLogNames(left, right) {
-  const version = name => {
-    const matched = /\.v(\d+)\.jsonl/.exec(name)
-    return matched === null ? 0 : Number(matched[1])
-  }
-  const difference = version(right) - version(left)
-  if (difference !== 0) return difference
-  // A compressed log is the current default; keep it ahead of its plain twin.
-  return (right.endsWith('.zstd') ? 1 : 0) - (left.endsWith('.zstd') ? 1 : 0)
+  throw new Error(`no session log for ${sessionId} under ${sessionsRoot} (tried ${names.join(' and ')})`)
 }
 
 /**
  * The artifact path a request names: a file the caller pointed at, or the log
  * of one session inside a dsh home.
+ *
+ * A directory that holds a session log IS that session's directory, so a
+ * reader who points at `.../sessions/<slug>/session-<id>` gets that session
+ * without having to say which session it is.
  * @param source - the path the caller named.
  * @param session - the session id, when the source is a home directory.
  * @returns the artifact path.
@@ -74,12 +95,30 @@ function compareLogNames(left, right) {
 export function resolveArtifactPath(source, session) {
   if (!existsSync(source)) throw new Error(`no such path: ${source}`)
   if (statSync(source).isDirectory()) {
+    const log = findSessionLogIn(source)
+    if (log !== undefined) return log
     if (session === undefined) {
       throw new Error('a session id is required when the source is a dsh home directory')
     }
     return resolveSessionLogPath(resolveSessionHome(source), session)
   }
   return source
+}
+
+/**
+ * The session log a directory holds, if it holds one.
+ * @param directory - the directory to look in.
+ * @returns the log file path, or undefined when the directory holds none.
+ */
+function findSessionLogIn(directory) {
+  let files
+  try {
+    files = readdirSync(directory)
+  } catch {
+    return undefined
+  }
+  const logs = files.filter(isSessionLogName).sort(compareLogNames)
+  return logs.length === 0 ? undefined : join(directory, logs[0])
 }
 
 /**

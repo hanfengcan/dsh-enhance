@@ -1,6 +1,6 @@
 {
   "name": "dsh-enhance",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Three dsh enhancements in one bundle: an automation task for the current conversation, a session unpacker for analysis, and a reply chime",
   "license": "MIT",
   "type": "module",

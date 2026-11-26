@@ -6,7 +6,7 @@ components**:
 | Component | What it does | Documentation |
 | --- | --- | --- |
 | **Automation task** (`dsh-enhance-schedule`) | Create an automation task *for the conversation you are in*, from the composer dock, and open the shipped right-Sidebar task page on it. | [Component README](./packages/schedule/README.en.md) |
-| **Session unpack** (`dsh-enhance-session-unpack`) | A model-facing `unpack_session` tool that unpacks one dsh Session into a readable directory (`transcript.md` + `session.jsonl` + `meta.json`). | [Component README](./packages/session-unpack/README.en.md) |
+| **Session unpack** (`dsh-enhance-session-unpack`) | A model-facing `unpack_session` tool that unpacks one dsh Session into a readable directory (`transcript.md` + `session.jsonl` + `meta.json`) — **reading only the turns you ask for**. | [Component README](./packages/session-unpack/README.en.md) |
 | **Reply alerts** (`dsh-enhance-notify`) | A chime when a reply finishes, plus a Windows notification while the window is in the background. | [Component README](./packages/notify/README.en.md) |
 
 Each component carries its own name, description and switch on the Plugins page — turning one off
